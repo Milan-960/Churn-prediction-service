@@ -79,7 +79,9 @@ def main():
     folder = Path("models") / version
     folder.mkdir(parents=True)
     joblib.dump(model, folder / "model.joblib")
-    meta = {"version": version, "model": best, "threshold": threshold,
+    reference = {c: (float(Xtr[c].median()) if Xtr[c].dtype.kind in "if" else Xtr[c].mode()[0])
+                 for c in Xtr.columns}
+    meta = {"reference": reference, "version": version, "model": best, "threshold": threshold,
             "cv": results[best], "test": test,
             "data_sha256": hashlib.sha256(CACHE.read_bytes()).hexdigest()}
     (folder / "metadata.json").write_text(json.dumps(meta, indent=2))

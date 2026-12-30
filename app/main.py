@@ -72,6 +72,16 @@ def predict(customer: Customer):
     row = pd.DataFrame([customer.model_dump()]).astype({"TotalCharges": "float"})
     prob = float(state["model"].predict_proba(row)[0, 1])
     meta = state["meta"]
-    return {"churn_probability": round(prob, 4),
+# Effect of each input: how the score changes if it is swapped for a typical value.
+    ref = meta["reference"]
+    base = customer.model_dump()
+    swaps = pd.DataFrame([base | {col: value} for col, value in ref.items()])
+    swaps = swaps.astype({"TotalCharges": "float"})
+    effects = prob - state["model"].predict_proba(swaps)[:, 1]
+    top = sorted(zip(ref, effects), key=lambda x: -abs(x[1]))[:5]
+    return {"factors": [{"feature": f, "value": customer.model_dump()[f],
+                         "effect": round(float(e), 4)} for f, e in top if abs(e) >= 0.005],
+            "threshold": meta["threshold"],
+            "churn_probability": round(prob, 4),
             "will_churn": prob >= meta["threshold"],
             "model_version": meta["version"]}
