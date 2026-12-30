@@ -1,0 +1,10 @@
+{
+  "Contract=Month-to-month": 0.7590922370334137,
+  "Contract=One year": 0.7238808171694078,
+  "Contract=Two year": 0.7204739704739704,
+  "InternetService=DSL": 0.8065053056213277,
+  "InternetService=Fiber optic": 0.7978192731797886,
+  "InternetService=No": 0.833602454383982,
+  "SeniorCitizen=0": 0.8499947359893316,
+  "SeniorCitizen=1": 0.8084085007516741
+}

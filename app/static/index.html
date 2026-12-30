@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Churn predictor</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:720px;margin:auto;padding:24px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:13px}input,select,button{font:inherit;padding:8px}
+button{grid-column:1/-1}#out{font-size:22px;margin-top:20px}</style>
+<h1>Customer churn predictor</h1><form id="f"><button>Predict</button></form><div id="out" role="status"></div>
+<script>
+const f=document.getElementById('f'),out=document.getElementById('out'),btn=f.querySelector('button');
+fetch('/openapi.json').then(r=>r.json()).then(api=>{
+ for(const [name,s] of Object.entries(api.components.schemas.Customer.properties)){
+  const label=document.createElement('label');label.textContent=name;
+  const el=document.createElement(s.enum?'select':'input');el.name=name;
+  if(s.enum)s.enum.forEach(v=>el.add(new Option(v)));
+  else{el.type='number';el.step='any';el.required=name!=='TotalCharges';el.dataset.num=1}
+  el.value=s.default;label.append(el);f.insertBefore(label,btn)}});
+f.onsubmit=async e=>{e.preventDefault();const body={};
+ for(const el of f.querySelectorAll('[name]'))body[el.name]=el.dataset.num||el.name==='SeniorCitizen'?(el.value===''?null:Number(el.value)):el.value;
+ try{const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  out.textContent=r.ok?`Churn probability ${(d.churn_probability*100).toFixed(1)}%: ${d.will_churn?'at risk':'likely to stay'}`:'Invalid input: '+d.detail.map(x=>x.loc.at(-1)+' '+x.msg).join('; ')}
+ catch{out.textContent='Could not reach the API.'}};
+</script></html>
